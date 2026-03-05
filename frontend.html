@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revealing Unseen Dimension - GAN Insights</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100vh;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: #00d4ff;
+      margin-bottom: 10px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 25px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    button, label {
+      background-color: #00d4ff;
+      color: #000;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    button:hover, label:hover {
+      background-color: #00a6c9;
+      transform: scale(1.05);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    video, img {
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    #capture {
+      margin-top: 10px;
+      background-color: #00ffb0;
+      display: none;
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 0.9rem;
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Revealing Unseen Dimension using GAN Generated Insights</h1>
+    <p>Upload or capture an image to explore GAN-powered insights</p>
+  </header>
+
+  <div class="container">
+    <div class="buttons">
+      <label for="fileInput">📂 Upload Image</label>
+      <button id="openCamera">📸 Capture with Camera</button>
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+
+    <video id="camera" autoplay></video>
+    <button id="capture">Capture Photo</button>
+    <img id="preview" alt="Preview">
+
+  </div>
+
+  <footer>
+    © 2025 Revealing Unseen Dimension | GAN Project
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const preview = document.getElementById('preview');
+    const camera = document.getElementById('camera');
+    const captureBtn = document.getElementById('capture');
+    const openCameraBtn = document.getElementById('openCamera');
+    let stream;
+
+    // Upload from gallery
+    fileInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+        camera.style.display = 'none';
+        captureBtn.style.display = 'none';
+      }
+    });
+
+    // Open camera
+    openCameraBtn.addEventListener('click', async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        camera.srcObject = stream;
+        camera.style.display = 'block';
+        captureBtn.style.display = 'inline-block';
+        preview.style.display = 'none';
+      } catch (error) {
+        alert("Camera access denied or not available!");
+      }
+    });
+
+    // Capture image from camera
+    captureBtn.addEventListener('click', () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = camera.videoWidth;
+      canvas.height = camera.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(camera, 0, 0);
+      preview.src = canvas.toDataURL('image/png');
+      preview.style.display = 'block';
+      camera.style.display = 'none';
+      captureBtn.style.display = 'none';
+      stream.getTracks().forEach(track => track.stop());
+    });
+  </script>
+</body>
+</html>

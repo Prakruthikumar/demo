@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAN View Synthesis - Unseen Dimension</title>
+    
+    <style>
+        :root {
+            --dark-bg: #121212; /* Deep Black/Dark Grey */
+            --primary-text: #E0E0E0; /* Light Text */
+            --accent-glow: #00bcd4; /* Cyan/Aqua Glow */
+            --secondary-accent: #ff4081; /* Pink Accent */
+            --panel-bg: #1e1e1e; /* Panel Background */
+            --border-glow: rgba(0, 188, 212, 0.4);
+            --placeholder-color: #616161;
+        }
+
+        body {
+            font-family: 'Consolas', 'Courier New', monospace; /* Techy font */
+            background-color: var(--dark-bg);
+            color: var(--primary-text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--panel-bg);
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); /* Strong shadow */
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            color: var(--accent-glow);
+            text-shadow: 0 0 10px var(--border-glow); /* Glowing text */
+            margin-bottom: 5px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #bdbdbd;
+            font-size: 1.1em;
+            margin-bottom: 40px;
+        }
+
+        /* --- Upload Area Styles --- */
+        .upload-area {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .upload-button, .generate-button {
+            padding: 14px 30px;
+            border: 2px solid var(--accent-glow);
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            user-select: none;
+            background-color: transparent;
+            color: var(--accent-glow);
+            box-shadow: 0 0 5px var(--border-glow);
+        }
+
+        .upload-button:hover {
+            background-color: var(--accent-glow);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .generate-button {
+            border-color: var(--secondary-accent);
+            color: var(--secondary-accent);
+            box-shadow: 0 0 5px rgba(255, 64, 129, 0.5);
+        }
+
+        .generate-button:hover:not(:disabled) {
+            background-color: var(--secondary-accent);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px var(--secondary-accent);
+        }
+
+        .generate-button:disabled {
+            border-color: #424242;
+            color: #424242;
+            cursor: not-allowed;
+            background-color: #212121;
+            box-shadow: none;
+        }
+
+        /* --- Results Display Styles --- */
+        .results-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .image-panel {
+            flex: 1;
+            text-align: center;
+        }
+
+        .image-panel h2 {
+            color: var(--primary-text);
+            font-size: 1.4em;
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding-bottom: 5px;
+            border-bottom: 2px dashed #333;
+        }
+
+        .image-box {
+            width: 100%;
+            height: 450px; /* Slightly taller */
+            border: 2px solid var(--accent-glow); /* Stronger border */
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background-color: #0d0d0d;
+            box-shadow: 0 0 15px var(--border-glow), inset 0 0 10px var(--border-glow); /* Inner and outer glow */
+        }
+        
+        /* Highlight the output box with the secondary color */
+        .output-box {
+            border: 2px solid var(--secondary-accent); 
+            box-shadow: 0 0 15px rgba(255, 64, 129, 0.5), inset 0 0 10px rgba(255, 64, 129, 0.5);
+        }
+
+
+        .placeholder-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: none;
+            z-index: 1; /* Above placeholder text */
+        }
+
+        .placeholder-text {
+            position: absolute;
+            color: var(--placeholder-color);
+            font-style: italic;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .results-container {
+                flex-direction: column;
+                gap: 30px;
+            }
+            .container {
+                padding: 20px;
+            }
+            .image-box {
+                height: 350px;
+            }
+            .upload-area {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👁️ REVEALING THE UNSEEN DIMENSION (GAN)</h1>
+        
+        <p class="subtitle">// VIEW SYNTHESIS MODULE: Input the Front View image to generate the Side View.</p>
+
+        <div class="upload-area">
+            <label for="imageUpload" class="upload-button">
+                CHOOSE FRONT VIEW IMAGE
+            </label>
+            <input type="file" id="imageUpload" accept="image/*" hidden>
+            
+            <button id="generateButton" class="generate-button" disabled>RUN GENERATION SEQUENCE</button>
+        </div>
+
+        <div class="results-container">
+            <div class="image-panel">
+                <h2>[ INPUT FRAME ]</h2>
+                <div class="image-box input-box">
+                    <img id="inputImage" src="" alt="Front View Input" class="placeholder-img">
+                    <p id="inputPlaceholder" class="placeholder-text">WAITING FOR INPUT...</p>
+                </div>
+            </div>
+
+            <div class="image-panel">
+                <h2>[ OUTPUT SIDE VIEW ]</h2>
+                <div class="image-box output-box">
+                    <img id="outputImage" src="" alt="Generated Side View" class="placeholder-img">
+                    <p id="outputPlaceholder" class="placeholder-text">GENERATED IMAGE WILL APPEAR HERE</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    </body>
+</html>
